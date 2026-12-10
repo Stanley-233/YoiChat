@@ -1,0 +1,95 @@
+name: Package YoiChat candidate
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: acode-release
+    outputs:
+      matrix: ${{ steps.targets.outputs.matrix }}
+    steps:
+      - uses: builtin:checkout
+        with:
+          path: source
+          ref: ${{ github.sha }}
+      - id: targets
+        name: Select native build runners
+        env:
+          YOICHAT_WINDOWS_X64_RUNNER: ${{ vars.YOICHAT_WINDOWS_X64_RUNNER }}
+          YOICHAT_LINUX_ARM64_RUNNER: ${{ vars.YOICHAT_LINUX_ARM64_RUNNER }}
+          YOICHAT_MACOS_ARM64_RUNNER: ${{ vars.YOICHAT_MACOS_ARM64_RUNNER }}
+          YOICHAT_MACOS_X64_RUNNER: ${{ vars.YOICHAT_MACOS_X64_RUNNER }}
+        run: python3 source/ci/candidate.py plan >> "$GITHUB_OUTPUT"
+
+  native:
+    needs: [plan]
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: builtin:checkout
+        with:
+          path: source
+          ref: ${{ github.sha }}
+      - name: Install native build tools in the Linux x64 job container
+        if: matrix.platform == 'linux-x64'
+        run: |
+          apt-get -o APT::Update::Error-Mode=any update
+          apt-get install -y --no-install-recommends cmake g++ make
+      - name: Build JNI and stage the pinned LiveKit libraries
+        if: matrix.platform != 'windows-x64'
+        run: cd source && ./gradlew :common:buildNative --no-daemon --console=plain --max-workers=1
+      - name: Build JNI with MSVC and stage the pinned LiveKit libraries
+        if: matrix.platform == 'windows-x64'
+        shell: pwsh
+        run: |
+          Set-Location source
+          .\gradlew.bat :common:buildNative --no-daemon --console=plain --max-workers=1
+          exit $LASTEXITCODE
+      - name: Load the three native libraries on the target platform
+        run: java --enable-native-access=ALL-UNNAMED source/ci/CheckNative.java source/common/build/generated/nativeResources/natives/${{ matrix.platform }}
+      - name: Retain native bundle
+        uses: https://github.com/christopherhx/gitea-upload-artifact@81f940d004763f986ba3582c007fd842dd5cb0d7
+        with:
+          name: ${{ matrix.platform }}
+          path: source/common/build/generated/nativeResources/natives/${{ matrix.platform }}/*
+          if-no-files-found: error
+
+  candidate:
+    needs: [plan, native]
+    runs-on: acode-release
+    timeout-minutes: 60
+    steps:
+      - uses: builtin:checkout
+        with:
+          path: source
+          ref: ${{ github.sha }}
+      - name: Collect native bundles from this run
+        uses: https://github.com/christopherhx/gitea-download-artifact@75635f32b4c1c41c4b3d64e8f85210112ed4c9c7
+        with:
+          path: source/build/ci-inputs/natives
+      - name: Build and test both mod loaders
+        run: cd source && ./gradlew build -PyoichatNativeResources=build/ci-inputs --no-daemon --console=plain --max-workers=1
+      - name: Verify distributable jars and record their source and checksums
+        env:
+          NATIVE_MATRIX: ${{ needs.plan.outputs.matrix }}
+          CANDIDATE_REPOSITORY: ${{ github.repository }}
+          CANDIDATE_COMMIT: ${{ github.sha }}
+          CANDIDATE_RUN: ${{ github.run_id }}
+        run: cd source && python3 ci/candidate.py package
+      - name: Retain candidate for download
+        uses: https://github.com/christopherhx/gitea-upload-artifact@81f940d004763f986ba3582c007fd842dd5cb0d7
+        with:
+          name: yoichat-candidate
+          path: |
+            source/build/candidate/yoichat-fabric.jar
+            source/build/candidate/yoichat-neoforge.jar
+            source/build/candidate/candidate.json
+          if-no-files-found: error

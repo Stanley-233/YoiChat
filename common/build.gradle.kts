@@ -44,4 +44,9 @@ val buildNative = tasks.register<Exec>("buildNative") {
         }
     }
 }
-sourceSets.main { resources.srcDir(buildNative) }
+// CI assembles both loaders from the native bundles built by this workflow run.
+val candidateNatives = providers.gradleProperty("yoichatNativeResources")
+sourceSets.main {
+    if (candidateNatives.isPresent) resources.srcDir(rootProject.file(candidateNatives.get()))
+    else resources.srcDir(buildNative)
+}
