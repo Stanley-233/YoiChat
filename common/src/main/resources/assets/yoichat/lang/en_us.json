@@ -1,0 +1,9 @@
+{
+  "key.yoichat.talk": "YoiChat push to talk",
+  "yoichat.state.connecting": "Voice connecting…",
+  "yoichat.state.listening": "Voice connected · Listening",
+  "yoichat.state.talking": "Microphone on",
+  "yoichat.state.mic_error": "Microphone unavailable · Check the system input device",
+  "yoichat.state.reconnecting": "Voice reconnecting…",
+  "yoichat.state.failed": "Voice unavailable · Rejoin to retry"
+}

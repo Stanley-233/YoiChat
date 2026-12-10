@@ -1,12 +1,29 @@
 # YoiChat
 
-YoiChat 是为 ACode 开发的 Minecraft Java 版近距离语音模组。当前工程面向 **Minecraft 26.3**，提供 Fabric 和 NeoForge 两套入口。现在可以启动客户端和服务端，验证模组加载。LiveKit、C++/JNI 音频和游戏内通话属于后续开发。
+YoiChat 是为 ACode 开发的 **Minecraft Java 26.3** 语音模组。Fabric 和 NeoForge 玩家可以进入同一个 LiveKit 房间。默认按住 **V** 说话，松开或切出游戏即停止采集。进服后可以直接收听，当前房间内的语音全服可闻。
+
+在「选项 → 控制 → 按键绑定 → 多人游戏」中可以改键。「音乐和声音」里的主音量、语音音量和输出设备都适用于通话。麦克风使用系统默认输入设备。
+
+## 让两名玩家通话
+
+1. 在 MC 服务端和两个客户端都安装对应加载器的 YoiChat 和下表列出的依赖。客户端 jar 需要包含与玩家操作系统及 CPU 对应的原生库。
+2. 准备一个玩家可以访问的 LiveKit 服务。首次启动 MC 服务端会生成 `config/yoichat.properties`。将 LiveKit 的信令地址填入 `url`，将该实例的 API key 和 secret 填入 `api_key`、`api_secret`，保留自动生成的 `room`，然后重启 MC 服务端。只在服务端保存这份文件。
+3. 两名玩家进入同一个 MC 服务端，看到语音连接提示后，一方按住 V，另一方即可收听。游戏连接负责分发短期房间凭证，客户端直连 LiveKit 传输音频。
+
+如果两个测试客户端和两个服务端都在自己的电脑上，可以运行 `livekit-server --dev`，并使用下面的本机开发配置。远程玩家需要能够访问信令及 WebRTC 媒体端口，公网部署应使用自己的密钥和 WSS 地址。当前版本通过配置接入独立运行的 LiveKit 进程。[LiveKit 本地启动](https://docs.livekit.io/transport/self-hosting/local/) · [公网端口说明](https://docs.livekit.io/transport/self-hosting/ports-firewall/)
+
+```properties
+url=ws://127.0.0.1:7880
+api_key=devkey
+api_secret=secret
+room=yoichat-local
+```
 
 ## 在 IntelliJ IDEA 中开发
 
-1. 安装 JDK 25，在 IDEA 中选择 **File → Open**，打开包含 `settings.gradle.kts` 的仓库根目录。
+1. 安装 JDK 25、CMake 3.25+ 和 C++17 工具链（Windows 使用带「使用 C++ 的桌面开发」的 Visual Studio 2022）。在 IDEA 中选择 **File → Open**，打开包含 `settings.gradle.kts` 的仓库根目录。
 2. 在 **Settings → Build Tools → Gradle** 选择项目自带的 Gradle Wrapper，将 **Gradle JVM** 设为 JDK 25。Project SDK 也选 25。
-3. 等待第一次 Gradle 同步。首次构建会下载 Minecraft 和加载器开发依赖，并准备游戏文件。
+3. 等待第一次 Gradle 同步。首次构建会下载 Minecraft 和加载器依赖，以及固定版本、校验 SHA-256 的 LiveKit C++ SDK。Gradle 调用 CMake 编译 JNI 桥，并把当前主机平台的原生库打进两个 mod jar。玩家无需安装 CMake。
 4. 在 IDEA 右上角选择 `YoiChat Fabric Client`，点击运行。仓库自带 Fabric、NeoForge 各一组 Client / Server 配置。也可以从 Gradle 工具窗口执行下表中的任务。
 
 | 想做什么 | Gradle 任务 |
@@ -39,10 +56,14 @@ macOS 和 Linux 使用 `./gradlew`。第一次启动独立服务端时，游戏�
 
 启动后在 `logs/latest.log` 中搜索 `YoiChat loaded on Fabric` 或 `YoiChat loaded on NeoForge`。服务端完成启动时还会输出 `YoiChat server started.`。
 
+Fabric 客户端进入 NeoForge 26.3.0.119 服务端时，YoiChat 会让跨加载器握手在服务端 tick 内结束。这样接下来的出生点准备工作在服务端主线程执行。此处理只发生在进服时。[NeoForge #3779](https://github.com/neoforged/NeoForge/issues/3779)
+
 ## 代码入口
 
 | 模块 | 职责 |
 | --- | --- |
-| [common](common/src/main/java/cn/apisium/yoichat/YoiChat.java) | 两个加载器共用的初始化和服务端生命周期逻辑，随各自的模组包分发 |
+| [common](common/src/main/java/cn/apisium/yoichat) | 签票、麦克风采集、会话生命周期及有界 PCM 缓冲 |
+| [Minecraft 适配](common/src/minecraft/java/cn/apisium/yoichat/minecraft) | 两端共用的握手、按键和游戏内语音音源 |
+| [native](native/voice.cpp) | LiveKit C++ SDK 的房间、音轨、编解码和 JNI 接口 |
 | [fabric](fabric/src/main/java/cn/apisium/yoichat/fabric/YoiChatFabric.java) | Fabric 入口与 Architectury 事件 |
 | [neoforge](neoforge/src/main/java/cn/apisium/yoichat/neoforge/YoiChatNeoForge.java) | NeoForge 入口与 Architectury 事件 |

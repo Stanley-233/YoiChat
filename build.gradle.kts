@@ -17,8 +17,13 @@ configure(listOf(project(":fabric"), project(":neoforge"))) {
         standardInput = System.`in`
     }
     plugins.withType<JavaPlugin> {
+        extensions.getByType<SourceSetContainer>().named("main") {
+            java.srcDir(rootProject.file("common/src/minecraft/java"))
+        }
         tasks.named<Jar>("jar") {
-            from(shared.extensions.getByType<SourceSetContainer>().named("main").map { it.output })
+            from(shared.extensions.getByType<SourceSetContainer>().named("main").map { it.output }) {
+                if (project.path == ":fabric") exclude("assets/**")
+            }
         }
     }
 }

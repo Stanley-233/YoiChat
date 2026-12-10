@@ -1,0 +1,9 @@
+{
+  "key.yoichat.talk": "YoiChat 按住说话",
+  "yoichat.state.connecting": "正在连接语音…",
+  "yoichat.state.listening": "语音已连接 · 正在收听",
+  "yoichat.state.talking": "麦克风已开启",
+  "yoichat.state.mic_error": "麦克风不可用，请检查系统输入设备",
+  "yoichat.state.reconnecting": "语音正在重连…",
+  "yoichat.state.failed": "语音不可用，重新进服可重试"
+}

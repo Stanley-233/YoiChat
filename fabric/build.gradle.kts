@@ -25,6 +25,7 @@ loom {
 }
 
 tasks.processResources {
+    from(rootProject.file("common/src/main/resources")) { include("assets/**") }
     inputs.property("version", project.version)
     filesMatching("fabric.mod.json") { expand("version" to project.version) }
 }

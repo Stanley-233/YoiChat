@@ -6,7 +6,8 @@
   "description": "Proximity voice chat for Minecraft.",
   "environment": "*",
   "entrypoints": {
-    "main": ["cn.apisium.yoichat.fabric.YoiChatFabric"]
+    "main": ["cn.apisium.yoichat.fabric.YoiChatFabric"],
+    "client": ["cn.apisium.yoichat.fabric.YoiChatFabricClient"]
   },
   "depends": {
     "minecraft": "26.3",
