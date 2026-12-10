@@ -31,9 +31,31 @@ if(NOT extension)
     set(extension tar.gz)
 endif()
 set(archive_name "livekit-sdk-${platform}-${version}.${extension}")
+set(sdk_urls "https://api.github.com/repos/livekit/client-sdk-cpp/releases/assets/${asset_id}"
+             "https://github.com/livekit/client-sdk-cpp/releases/download/v${version}/${archive_name}")
+if(DEFINED ENV{YOICHAT_SDK_CACHE})
+    file(TO_CMAKE_PATH "$ENV{YOICHAT_SDK_CACHE}" cache_root)
+    set(cache_dir "${cache_root}/${hash}")
+    file(MAKE_DIRECTORY "${cache_dir}")
+    file(LOCK "${cache_dir}/download.lock" GUARD PROCESS TIMEOUT 600)
+    set(archive "${cache_dir}/${archive_name}")
+    if(EXISTS "${archive}")
+        file(SHA256 "${archive}" cached_hash)
+    endif()
+    if(NOT hash STREQUAL cached_hash)
+        find_program(ARIA2C aria2c REQUIRED)
+        execute_process(
+            COMMAND "${ARIA2C}" --dir "${cache_dir}" --out "${archive_name}"
+                --continue=true --allow-overwrite=true --auto-file-renaming=false
+                --file-allocation=none --split=8 --max-connection-per-server=8 --min-split-size=1M
+                --connect-timeout=15 --timeout=30 --max-tries=8 --retry-wait=2
+                --checksum=sha-256=${hash} --header "Accept: application/octet-stream" ${sdk_urls}
+            TIMEOUT 480 COMMAND_ERROR_IS_FATAL ANY)
+    endif()
+    set(sdk_urls "${archive}")
+endif()
 FetchContent_Declare(livekit_sdk
-    URL "https://api.github.com/repos/livekit/client-sdk-cpp/releases/assets/${asset_id}"
-        "https://github.com/livekit/client-sdk-cpp/releases/download/v${version}/${archive_name}"
+    URL ${sdk_urls}
     DOWNLOAD_NAME "${archive_name}"
     HTTP_HEADER "Accept: application/octet-stream"
     INACTIVITY_TIMEOUT 45

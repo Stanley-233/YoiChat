@@ -42,7 +42,8 @@ jobs:
         if: matrix.platform == 'linux-x64'
         run: |
           apt-get -o APT::Update::Error-Mode=any update
-          apt-get install -y --no-install-recommends cmake g++ make
+          apt-get install -y --no-install-recommends aria2 cmake g++ make
+          echo "YOICHAT_SDK_CACHE=${GRADLE_USER_HOME:-$HOME/.gradle}/yoichat-sdk" >> "$GITHUB_ENV"
       - name: Build JNI and stage the pinned LiveKit libraries
         if: matrix.platform != 'windows-x64'
         run: cd source && ./gradlew :common:buildNative --no-daemon --console=plain --max-workers=1
