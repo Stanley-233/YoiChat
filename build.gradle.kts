@@ -1,0 +1,27 @@
+plugins {
+    base
+}
+
+subprojects {
+    plugins.withType<JavaPlugin> {
+        extensions.configure<JavaPluginExtension> {
+            toolchain.languageVersion.set(JavaLanguageVersion.of(25))
+        }
+        tasks.withType<JavaCompile>().configureEach { options.encoding = "UTF-8" }
+    }
+}
+
+configure(listOf(project(":fabric"), project(":neoforge"))) {
+    val shared = evaluationDependsOn(":common")
+    tasks.withType<JavaExec>().matching { it.name == "runServer" }.configureEach {
+        standardInput = System.`in`
+    }
+    plugins.withType<JavaPlugin> {
+        tasks.named<Jar>("jar") {
+            from(shared.extensions.getByType<SourceSetContainer>().named("main").map { it.output })
+        }
+    }
+}
+
+tasks.assemble { dependsOn(":fabric:assemble", ":neoforge:assemble") }
+tasks.check { dependsOn(":fabric:check", ":neoforge:check") }

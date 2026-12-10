@@ -1,0 +1,23 @@
+license="All Rights Reserved"
+
+[[mods]]
+modId="yoichat"
+version="${version}"
+displayName="YoiChat"
+description="Proximity voice chat for Minecraft."
+
+[[dependencies.yoichat]]
+modId="minecraft"
+type="required"
+versionRange="[26.3]"
+
+[[dependencies.yoichat]]
+modId="neoforge"
+type="required"
+versionRange="[26.3.0.119,26.4)"
+
+[[dependencies.yoichat]]
+modId="architectury"
+type="required"
+versionRange="[22.0.4,23)"
+reason="Architectury 22.0.4 fixes the block transformer mixin for NeoForge 26.3.0.119."
