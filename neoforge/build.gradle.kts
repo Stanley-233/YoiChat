@@ -7,12 +7,6 @@ repositories {
     mavenCentral()
 }
 
-providers.environmentVariable("YOICHAT_NEOFORGE_MAVEN").orNull?.let { base ->
-    repositories.withType<MavenArtifactRepository>().configureEach {
-        if (url.host == "maven.neoforged.net") url = uri(base + url.path)
-    }
-}
-
 neoForge {
     version = project.property("neoforge_version").toString()
     runs {

@@ -66,6 +66,8 @@ macOS 和 Linux 使用 `./gradlew`。第一次启动独立服务端时，游戏�
 
 推送到 `main` 或在 Gitea Actions 手动运行 **Package YoiChat candidate** 即可出包。工作流从同一提交构建选定平台的 JNI 和 LiveKit 原生库，运行 Gradle 检查，然后把两个 jar 和一份清单保存在本次运行的 **`yoichat-candidate`** 制品中。ACodeCI 的客户端发布流程仍由 ACodeCI 单独管理。
 
+组织 runner 通过仓库的 Actions secret `YOICHAT_CI_PROXY` 下载 Gradle 构建依赖。能直接访问上游 Maven 的 runner 可以省略此项。
+
 | 制品文件 | 用途 |
 | --- | --- |
 | `yoichat-fabric.jar` | ACode 客户端包后续接入时选用，也适用于 Fabric 服务端。 |
