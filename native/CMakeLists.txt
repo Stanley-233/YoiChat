@@ -5,19 +5,24 @@ find_package(JNI REQUIRED)
 set(version 1.13.2)
 if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 8 AND NOT CMAKE_SYSTEM_PROCESSOR MATCHES "ARM|arm|aarch")
     set(platform windows-x64)
+    set(asset_id 825298052)
     set(hash 97da515974c910ab8ae499c00a7e0fb622cfe0af62bd8b105a275a38e1cc9da5)
     set(extension zip)
 elseif(APPLE AND CMAKE_SYSTEM_PROCESSOR MATCHES "arm64|aarch64")
     set(platform macos-arm64)
+    set(asset_id 825298064)
     set(hash 1091eec1fa06d8146a4506c33a97adfbc962df0cbfe15a1287210434358dc44b)
 elseif(APPLE)
     set(platform macos-x64)
+    set(asset_id 825298060)
     set(hash 35ae0b805a221d51586e336687b4541308a540952bbad55f7da0bbe711a70572)
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|amd64")
     set(platform ubuntu-22.04-x64)
+    set(asset_id 825298062)
     set(hash 373aebcbcaa24e8a36baeed9403b3293eed9755eaeb29de5be31dd20cd36eef5)
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "arm64|aarch64")
     set(platform ubuntu-22.04-arm64)
+    set(asset_id 825298059)
     set(hash 3b787d42a6946edfd895d7cebb1bad1a4878ec5ce040f660cb8041042714e306)
 else()
     message(FATAL_ERROR "No LiveKit desktop SDK for this build platform")
@@ -25,8 +30,15 @@ endif()
 if(NOT extension)
     set(extension tar.gz)
 endif()
+set(archive_name "livekit-sdk-${platform}-${version}.${extension}")
 FetchContent_Declare(livekit_sdk
-    URL "https://github.com/livekit/client-sdk-cpp/releases/download/v${version}/livekit-sdk-${platform}-${version}.${extension}"
+    URL "https://api.github.com/repos/livekit/client-sdk-cpp/releases/assets/${asset_id}"
+        "https://github.com/livekit/client-sdk-cpp/releases/download/v${version}/${archive_name}"
+    DOWNLOAD_NAME "${archive_name}"
+    HTTP_HEADER "Accept: application/octet-stream"
+    INACTIVITY_TIMEOUT 45
+    TIMEOUT 240
+    TLS_VERIFY ON
     URL_HASH SHA256=${hash})
 FetchContent_MakeAvailable(livekit_sdk)
 find_package(LiveKit CONFIG REQUIRED PATHS "${livekit_sdk_SOURCE_DIR}/lib/cmake/LiveKit" NO_DEFAULT_PATH)
