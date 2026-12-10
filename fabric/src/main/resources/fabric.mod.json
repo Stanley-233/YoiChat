@@ -7,7 +7,8 @@
   "environment": "*",
   "entrypoints": {
     "main": ["cn.apisium.yoichat.fabric.YoiChatFabric"],
-    "client": ["cn.apisium.yoichat.fabric.YoiChatFabricClient"]
+    "client": ["cn.apisium.yoichat.fabric.YoiChatFabricClient"],
+    "modmenu": ["cn.apisium.yoichat.fabric.YoiChatModMenu"]
   },
   "depends": {
     "minecraft": "26.3",

@@ -6,11 +6,13 @@ import cn.apisium.yoichat.minecraft.VoiceSound;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.sound.v1.FabricSoundInstance;
 import net.minecraft.client.sounds.*;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
 import java.util.concurrent.CompletableFuture;
 
 public final class YoiChatFabricClient implements ClientModInitializer {
-    @Override public void onInitializeClient() { new VoiceClient(FabricVoiceSound::new); }
+    static VoiceClient voice;
+    @Override public void onInitializeClient() { voice = new VoiceClient(FabricVoiceSound::new, KeyMapping::setKey); }
 
     private static final class FabricVoiceSound extends VoiceSound implements FabricSoundInstance {
         FabricVoiceSound(SpeakerPcm pcm) { super(pcm); }

@@ -30,16 +30,18 @@ public final class VoiceNetwork {
     static boolean ready(ServerPlayer player) { return tickets != null && issued.contains(player.getUUID()); }
 
     static void sendRoom(ServerPlayer player) {
-        NetworkManager.sendToPlayer(player, new Join(tickets.endpoint(), tickets.issue(player.getUUID(), teams.room(player.getUUID()))));
+        var team = teams.room(player.getUUID());
+        NetworkManager.sendToPlayer(player, new Join(tickets.endpoint(), tickets.issue(player.getUUID(), team), team != null));
     }
     public record Hello() implements CustomPacketPayload {
-        public static final Type<Hello> TYPE = new Type<>(Identifier.fromNamespaceAndPath(YoiChat.ID, "hello_v1"));
+        public static final Type<Hello> TYPE = new Type<>(Identifier.fromNamespaceAndPath(YoiChat.ID, "hello_v2"));
         public Type<Hello> type() { return TYPE; }
     }
-    public record Join(String url, String token) implements CustomPacketPayload {
-        public static final Type<Join> TYPE = new Type<>(Identifier.fromNamespaceAndPath(YoiChat.ID, "join_v1"));
+    public record Join(String url, String token, boolean team) implements CustomPacketPayload {
+        public static final Type<Join> TYPE = new Type<>(Identifier.fromNamespaceAndPath(YoiChat.ID, "join_v2"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Join> CODEC = StreamCodec.composite(
-                ByteBufCodecs.stringUtf8(2048), Join::url, ByteBufCodecs.stringUtf8(8192), Join::token, Join::new);
+                ByteBufCodecs.stringUtf8(2048), Join::url, ByteBufCodecs.stringUtf8(8192), Join::token,
+                ByteBufCodecs.BOOL, Join::team, Join::new);
         public Type<Join> type() { return TYPE; }
         @Override public String toString() { return "YoiChat join ticket"; }
     }

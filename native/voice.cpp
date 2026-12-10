@@ -67,7 +67,7 @@ template<class F> void guarded(JNIEnv* env, F action) {
 }
 
 extern "C" {
-JNIEXPORT jlong JNICALL Java_cn_apisium_yoichat_client_NativeVoice_connect(JNIEnv* env, jclass, jstring url, jstring token) {
+JNIEXPORT jlong JNICALL Java_cn_apisium_yoichat_client_NativeVoice_connect(JNIEnv* env, jclass, jstring url, jstring token, jboolean team) {
     jlong result = 0;
     guarded(env, [&] {
         static std::once_flag initializeSdk;
@@ -82,13 +82,30 @@ JNIEXPORT jlong JNICALL Java_cn_apisium_yoichat_client_NativeVoice_connect(JNIEn
         if (!s->room.connect(utf(env, url), utf(env, token), opts)) throw std::runtime_error("LiveKit connection failed");
         auto local = s->room.localParticipant().lock();
         if (!local) throw std::runtime_error("Missing local participant");
+        // Public tracks start private until Minecraft supplies the nearby player identities.
+        if (!team) local->setTrackSubscriptionPermissions(false, {});
         s->source = std::make_shared<AudioSource>(rate, 1, 0);
         s->mic = local->publishAudioTrack("microphone", s->source, TrackSource::SOURCE_MICROPHONE);
         if (!s->mic) throw std::runtime_error("Could not publish microphone track");
-        s->mic->mute(); // Only the capture worker supplies samples after a fresh key press.
+        s->mic->mute();
         result = reinterpret_cast<jlong>(s.release());
     });
     return result;
+}
+
+JNIEXPORT void JNICALL Java_cn_apisium_yoichat_client_NativeVoice_setNearby(JNIEnv* env, jclass, jlong handle, jobjectArray identities) {
+    guarded(env, [&] {
+        std::vector<ParticipantTrackPermission> permissions;
+        for (jsize i = 0; i < env->GetArrayLength(identities); ++i) {
+            auto id = static_cast<jstring>(env->GetObjectArrayElement(identities, i));
+            if (!id) return;
+            permissions.push_back({utf(env, id), true, {}});
+            env->DeleteLocalRef(id);
+        }
+        auto local = session(handle).room.localParticipant().lock();
+        if (!local) throw std::runtime_error("Missing local participant");
+        local->setTrackSubscriptionPermissions(false, permissions);
+    });
 }
 
 JNIEXPORT void JNICALL Java_cn_apisium_yoichat_client_NativeVoice_transmit(JNIEnv* env, jclass, jlong handle, jboolean on) {

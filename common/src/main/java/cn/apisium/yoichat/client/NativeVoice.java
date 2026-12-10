@@ -47,7 +47,8 @@ public final class NativeVoice {
     }
 
     interface Receiver { void receive(String identity, byte[] pcm); }
-    static native long connect(String url, String token);
+    static native long connect(String url, String token, boolean team);
+    static native void setNearby(long handle, String[] identities);
     static native void transmit(long handle, boolean on);
     static native void send(long handle, byte[] pcm);
     static native int drain(long handle, Receiver sink);
