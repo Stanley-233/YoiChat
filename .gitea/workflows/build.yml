@@ -76,6 +76,8 @@ jobs:
         uses: https://github.com/christopherhx/gitea-download-artifact@75635f32b4c1c41c4b3d64e8f85210112ed4c9c7
         with:
           path: source/build/ci-inputs/natives
+      - name: Check connectivity to the NeoForge Maven repository
+        run: python3 source/ci/neoforge_maven.py >> "$GITHUB_ENV"
       - name: Build and test both mod loaders
         run: cd source && ./gradlew build -PyoichatNativeResources=build/ci-inputs --no-daemon --console=plain --max-workers=1
       - name: Verify distributable jars and record their source and checksums
