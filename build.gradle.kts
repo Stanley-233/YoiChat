@@ -29,4 +29,4 @@ configure(listOf(project(":fabric"), project(":neoforge"))) {
 }
 
 tasks.assemble { dependsOn(":fabric:assemble", ":neoforge:assemble") }
-tasks.check { dependsOn(":fabric:check", ":neoforge:check") }
+tasks.check { dependsOn(":common:check", ":fabric:check", ":neoforge:check") }

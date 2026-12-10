@@ -32,6 +32,7 @@ public final class VoiceClient {
                 if (connection == null || connection != Minecraft.getInstance().getConnection()) return;
                 leave();
                 sentHello = true;
+                released = !talk.isDown();
                 session = new VoiceSession(packet.url(), packet.token());
             });
         });
@@ -55,10 +56,11 @@ public final class VoiceClient {
         }
         var state = session.state();
         boolean ready = state == VoiceSession.State.LISTENING || state == VoiceSession.State.TALKING || state == VoiceSession.State.MIC_ERROR;
-        boolean eligible = ready && mc.isWindowActive() && mc.gui.screen() == null && mc.gui.overlay() == null;
-        if (!eligible) released = false;
-        else if (!talk.isDown()) released = true;
-        session.setHeld(eligible && released && talk.isDown());
+        boolean inGame = mc.isWindowActive() && mc.gui.screen() == null && mc.gui.overlay() == null;
+        boolean down = talk.isDown();
+        if (!inGame || (!ready && down)) released = false;
+        else if (!down) released = true;
+        session.setHeld(ready && inGame && released && down);
         if (state != shown || (state == VoiceSession.State.TALKING && ticks % 20 == 0)) {
             mc.player.sendOverlayMessage(Component.translatable("yoichat.state." + state.name().toLowerCase(java.util.Locale.ROOT)));
             shown = state;

@@ -61,8 +61,12 @@ public final class VoiceTickets {
     public String endpoint() { return endpoint; }
 
     public String issue(UUID player) {
+        return issue(player, null);
+    }
+
+    public String issue(UUID player, UUID teamRoom) {
         JsonObject grant = new JsonObject();
-        grant.addProperty("room", room);
+        grant.addProperty("room", teamRoom == null ? room : room + "-team-" + teamRoom);
         grant.addProperty("roomJoin", true);
         grant.addProperty("canSubscribe", true);
         grant.addProperty("canPublish", true);

@@ -10,7 +10,12 @@ repositories { mavenCentral() }
 dependencies {
     implementation("org.slf4j:slf4j-api:2.0.17")
     compileOnly("com.google.code.gson:gson:2.14.0")
+    testImplementation(platform("org.junit:junit-bom:5.11.4"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
+
+tasks.test { useJUnitPlatform() }
 
 val nativeSource = rootProject.layout.projectDirectory.dir("native")
 val cmakeBuild = nativeSource.dir("build/cmake")
