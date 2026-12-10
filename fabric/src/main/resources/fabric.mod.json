@@ -8,7 +8,14 @@
   "entrypoints": {
     "main": ["cn.apisium.yoichat.fabric.YoiChatFabric"],
     "client": ["cn.apisium.yoichat.fabric.YoiChatFabricClient"],
-    "modmenu": ["cn.apisium.yoichat.fabric.YoiChatModMenu"]
+    "modmenu": ["cn.apisium.yoichat.fabric.YoiChatModMenu"],
+    "yoichat:microphone_v1": ["cn.apisium.yoichat.fabric.YoiChatFabricClient::microphoneEnabled"],
+    "yoichat:automatic_v1": ["cn.apisium.yoichat.fabric.YoiChatFabricClient::automatic"],
+    "yoichat:configure_v1": ["cn.apisium.yoichat.fabric.YoiChatFabricClient::configure"],
+    "yoichat:talk_key_v1": ["cn.apisium.yoichat.fabric.YoiChatFabricClient::talkKey"],
+    "yoichat:rebind_v1": ["cn.apisium.yoichat.fabric.YoiChatFabricClient::rebind"],
+    "yoichat:manage_teams_v1": ["cn.apisium.yoichat.minecraft.VoiceNetwork::manageTeams"],
+    "yoichat:update_teams_v1": ["cn.apisium.yoichat.minecraft.VoiceNetwork::updateTeams"]
   },
   "depends": {
     "minecraft": "26.3",

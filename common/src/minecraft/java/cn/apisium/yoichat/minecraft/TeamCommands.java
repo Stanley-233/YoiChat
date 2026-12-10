@@ -40,6 +40,8 @@ final class TeamCommands {
     private static Command<CommandSourceStack> playerCommand(Action action) {
         return ctx -> {
             var player = ctx.getSource().getPlayerOrException();
+            if (VoiceNetwork.teamCommand() != null) throw new SimpleCommandExceptionType(Component.translatableWithFallback(
+                    "yoichat.team.managed", "Manage your voice team with %s.", VoiceNetwork.teamCommand())).create();
             if (!VoiceNetwork.ready(player)) throw new SimpleCommandExceptionType(Component.translatableWithFallback(
                     "yoichat.team.unavailable", "Voice is unavailable. Check the server configuration and client mod.")).create();
             try {

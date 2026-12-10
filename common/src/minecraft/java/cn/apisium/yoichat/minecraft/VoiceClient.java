@@ -74,9 +74,10 @@ public final class VoiceClient {
     }
 
     public Screen settingsScreen(Screen parent) { return new VoiceSettingsScreen(parent, this, talk); }
-    VoiceSettings settings() { return settings; }
+    public VoiceSettings settings() { return settings; }
+    public KeyMapping talkKey() { return talk; }
 
-    boolean apply(VoiceSettings next) {
+    public boolean apply(VoiceSettings next) {
         settings = next;
         if (session != null) session.setCapture(false, next.trigger());
         released = false;
@@ -89,7 +90,7 @@ public final class VoiceClient {
         }
     }
 
-    void rebind(InputConstants.Key key) {
+    public void rebind(InputConstants.Key key) {
         bindKey.accept(talk, key);
         talk.setDown(false);
         KeyMapping.resetMapping();

@@ -11,7 +11,9 @@ YoiChat 是为 ACode 开发的 **Minecraft Java 26.3** 语音模组，支持 Fab
 
 ## 组队语音
 
-已连接 YoiChat 的普通玩家即可使用以下命令。
+与支持 YoiChat 的 ACodeRefreshed 一起使用时，可以直接在 **ACode 设置 → 语音** 调整麦克风、发言方式和按键。服务端接管组队后，`/acode team` 和 ACode 小队面板管理队籍，语音随入队、离队、踢出和移队自动切换。恢复存档后，重连的玩家会回到自己的小队语音。两个模组各自安装。[Fabric 集成接口](docs/fabric-integration.md)
+
+独立运行时，已连接 YoiChat 的普通玩家可以使用以下命令。
 
 | 命令 | 用法 |
 | --- | --- |
